@@ -92,17 +92,6 @@ async def upload_file(
             os.unlink(temp_file_path)
         file.file.close()
 
-    post = Post(
-        caption=caption,
-        url="dummy url",
-        file_type="photo",
-        file_name="dummy name"
-    )
-    session.add(post)
-    await session.commit()
-    await session.refresh(post)
-    return post
-
 
 @app.get(
     "/feed",
@@ -153,24 +142,25 @@ async def delete_post(
     session: AsyncSession = Depends(get_async_session),
     user: User = Depends(current_active_user),
 ):
-    """Delete a post by UUID. Requires authentication.
+    """Delete a post by UUID. Only the owner may delete it.
 
-    Returns 404 if the post does not exist. A generic 500 is used for invalid IDs
-    and other unexpected errors.
+    Returns 404 if the post does not exist and 403 if the caller is not the owner.
     """
     try:
         post_uuid = uuid.UUID(post_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid post id")
 
-        result = await session.execute(select(Post).where(Post.id == post_uuid))
-        post = result.scalars().first()
+    result = await session.execute(select(Post).where(Post.id == post_uuid))
+    post = result.scalars().first()
 
-        if not post:
-            raise HTTPException(status_code=404, detail="You don't have permission to delete this post")
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
 
-        await session.delete(post)
-        await session.commit()
+    if post.user_id != user.id:
+        raise HTTPException(status_code=403, detail="You don't have permission to delete this post")
 
-        return {"sucess":True, "message":"Post deleted successfully"}
+    await session.delete(post)
+    await session.commit()
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    return {"success": True, "message": "Post deleted successfully"}

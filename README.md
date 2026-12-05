@@ -10,7 +10,7 @@ Install [uv](https://docs.astral.sh/uv/), then from the repo root:
 uv sync
 ```
 
-Copy `.env` values for `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`.
+Copy `.env.example` to `.env` and set `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT`, and `JWT_SECRET`. Generate a new `JWT_SECRET` (do not reuse any secret that was ever committed).
 
 ## Run
 

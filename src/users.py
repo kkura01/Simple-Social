@@ -1,7 +1,10 @@
 """JWT authentication, user manager, and the current-user dependency."""
 
+import os
 import uuid
 from typing import Optional
+
+from dotenv import load_dotenv
 from fastapi import Depends, Request
 from fastapi_users import BaseUserManager, FastAPIUsers, UUIDIDMixin, models
 from fastapi_users.authentication import (
@@ -12,9 +15,11 @@ from fastapi_users.authentication import (
 from fastapi_users.db import SQLAlchemyUserDatabase
 from src.db import User, get_user_db
 
-# Signing key for JWT, password-reset, and email-verification tokens.
-# Replace with an environment variable before deploying.
-SECRET = "saberRiN4c94wguabducks1846s"
+load_dotenv()
+
+SECRET = os.environ.get("JWT_SECRET")
+if not SECRET:
+    raise RuntimeError("JWT_SECRET is not set. Add it to your .env file.")
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
